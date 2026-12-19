@@ -48,3 +48,9 @@ test('menu opens, closes on Escape and outside click, and guards blank messages'
   handlers.input(); assert.ok(error)
   message.value='New storefront'; handlers.input(); assert.equal(error,'')
 })
+test('mobile and desktop pages ship the same header rules on manual deploys',()=>{
+  const headers=read('_headers')
+  assert.ok(headers.startsWith('/*\n'))
+  assert.ok(headers.includes("form-action 'self'"))
+  assert.ok(headers.includes('X-Content-Type-Options: nosniff'))
+})
