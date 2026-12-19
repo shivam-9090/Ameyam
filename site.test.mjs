@@ -1,0 +1,50 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import {readFileSync, readdirSync, existsSync} from 'node:fs'
+import vm from 'node:vm'
+const read = path => readFileSync('site/'+path, 'utf8')
+const pages = readdirSync('site',{recursive:true}).filter(p=>p.endsWith('.html'))
+test('all pages have an accessible main heading, title and valid local references',()=>{
+  assert.equal(pages.length,14)
+  const titles = new Set()
+  for(const page of pages){
+    const html=read(page)
+    assert.equal(html.match(/<h1>/g)?.length,1,page)
+    assert.match(html,/<meta name="viewport"/)
+    assert.match(html,/<meta name="description" content=".+?"/)
+    titles.add(html.match(/<title>(.+?)<\/title>/)[1])
+    for(const [,link] of html.matchAll(/(?:src|href|action)="([^"]+)"/g)){
+      const url=new URL(link,'https://local.test/'+page)
+      if(url.host!=='local.test'){assert.equal(url.protocol,'https:'); continue}
+      const target=url.pathname.slice(1)+(url.pathname.endsWith('/')?'index.html':'')
+      assert.ok(existsSync('site/'+target),page+' → '+target)
+      if(url.hash)assert.ok(read(target).includes('id="'+url.hash.slice(1)+'"'),link)
+    }
+  }
+  assert.equal(titles.size,pages.length)
+})
+test('all CSS assets are present',()=>{
+  for(const [,path] of read('style.css').matchAll(/url\(\/([^)]+)\)/g))assert.ok(existsSync('site/'+path),path)
+})
+test('enquiry form has matching Netlify settings and required fields',()=>{
+  const form=read('contact/index.html')
+  assert.match(form,/name="project-enquiry" method="POST" action="\/thanks\/" data-netlify="true"/)
+  assert.match(form,/name="form-name" value="project-enquiry"/)
+  for(const field of ['name','email','service','message'])assert.match(form,new RegExp('name="'+field+'"[^>]*required'))
+  assert.match(form,/name="bot-field"/)
+})
+test('menu opens, closes on Escape and outside click, and guards blank messages',()=>{
+  const handlers={}
+  const on=(event,fn)=>{handlers[event]=fn}
+  let expanded='false', open=false,focused=false,error=''
+  const menu={getAttribute:()=>expanded,setAttribute:(_,val)=>expanded=val,addEventListener:on,focus:()=>focused=true,contains:()=>false}
+  const message={addEventListener:on,setCustomValidity:e=>error=e,value:'  '}
+  const header={classList:{toggle:(_,val)=>open=val}}
+  const document={querySelector:q=>({'#menu a':{focus(){}},'.menu':menu,textarea:message,header})[q],addEventListener:(ev,fn)=>on('doc'+ev,fn)}
+  vm.runInNewContext(read('app.js'),{document})
+  handlers.click(); assert.ok(open); assert.equal(expanded,'true')
+  handlers.dockeydown({key:'Escape'}); assert.ok(!open && focused)
+  handlers.click(); handlers.docclick({}); assert.ok(!open)
+  handlers.input(); assert.ok(error)
+  message.value='New storefront'; handlers.input(); assert.equal(error,'')
+})
