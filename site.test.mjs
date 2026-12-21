@@ -78,3 +78,24 @@ test('language switch selects exactly one matching example',()=>{
     assert.equal(buttons[i].pressed,'true')
   }
 })
+test('the animated scene stops on pause, offscreen and reduced motion',()=>{
+  let next, observe, pause, reduced, frames=0
+  const context={clearRect(){frames++}, setTransform(){}, fillRect(){},beginPath(){},lineTo(){},stroke(){},createRadialGradient:()=>({addColorStop(){}})}
+  const canvas={getContext:()=>context}
+  const button={querySelector:()=>({setAttribute(){}}),setAttribute(){},addEventListener:(_,fn)=>pause=fn}
+  const sky={clientWidth:360,clientHeight:490,style:{},querySelector:()=>canvas}
+  const doc={querySelector:s=>({
+    'header':{classList:{toggle(){}}},'.hero':{offsetHeight:820,querySelector:()=>button},'.sky':sky,
+    'footer':{getBoundingClientRect:()=>({top:5600})}
+  })[s],querySelectorAll:()=>[],addEventListener(){}}
+  vm.runInNewContext(read('motion.js'),{document:doc,matchMedia:q=>({matches:q.includes('max-width'),addEventListener:(_,fn)=>reduced=fn}),
+    innerHeight:844,scrollY:0,devicePixelRatio:2,window:{IntersectionObserver:true},addEventListener(){},
+    IntersectionObserver:class{constructor(callback){observe=callback} observe(){}},
+    requestAnimationFrame:fn=>{if(fn.name==='loop')next=fn;return 1},cancelAnimationFrame:()=>{next=null}})
+  next(16);next(32);assert.equal(frames,3)
+  pause();assert.equal(next,null)
+  pause();assert.ok(next)
+  observe([{isIntersecting:false}]);assert.equal(next,null)
+  observe([{isIntersecting:true}]);assert.ok(next)
+  reduced({matches:true});assert.equal(next,null)
+})

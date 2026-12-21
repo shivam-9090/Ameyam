@@ -112,6 +112,20 @@ function animateSun(){
       ctx.globalAlpha=(.53+.43*sin(p.b+1.4*t))*(.65+z/1250)
       ctx.fillRect(1252+x*c-y*s,487+y*c+x*s,size,size)
     }
+    // Thin strands follow the same flow as the dust, each with its own phase.
+    ctx.strokeStyle='#edffa9'
+    for(let j=0;j<12;j++){
+      const phase=t*.63+j*.13
+      ctx.lineWidth=.65+(j%4)*.25
+      ctx.globalAlpha=.07+.07*(1+sin(phase*1.8))
+      ctx.beginPath()
+      for(let k=0;k<=120;k++){
+        const u=k/120
+        const wave=sin(u*7-2.6)+.57*sin(9*u+phase)+.3*cos(12*u-t*.48+j*.21)
+        ctx.lineTo(975*u,615+(1-u)*(176+124*wave+4*j))
+      }
+      ctx.stroke()
+    }
     // A wave of light feeds into the brighter lower-left edge.
     for(let i=0;i<count/3;i++){
       const p=stars[i], u=(p.a/TAU+t*.36*p.speed)%1
@@ -144,7 +158,7 @@ function animateSun(){
     scheduleScroll()
   }
   button.addEventListener('click',()=>{motionOff=!motionOff;update()})
-  reduce.addEventListener('change',()=>{motionOff=reduce.matches;update()})
+  reduce.addEventListener('change',event=>{motionOff=event.matches;update()})
   document.addEventListener('visibilitychange',update)
   addEventListener('resize',resize)
   if('IntersectionObserver' in window)new IntersectionObserver(([entry])=>{
