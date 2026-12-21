@@ -41,7 +41,13 @@ function scrollScene() {
     const turn=clamp((vh-boxes[0].top)/(vh+boxes.at(-1).bottom-boxes[0].top))
     dial.style.transform=motionOff?'':'rotate('+turn*230+'deg)'
   }
-  if(foot.top<vh) footer.style.setProperty('--shift',motionOff?'0%':(-10*clamp(foot.top/vh))+'%')
+  if(foot.top<vh){
+    // Progress reaches one even when the footer is shorter than the viewport.
+    const progress = motionOff ? 1 : clamp((vh-foot.top)/Math.min(foot.height,vh))
+    const remaining = 1-progress
+    footer.style.setProperty('--rise',(-Math.min(vh*.19,160)*remaining**2)+'px')
+    footer.style.setProperty('--veil',(95*clamp(remaining*2.3)**2)+'%')
+  }
 }
 function scheduleScroll(){
   if(!pending){pending=true;requestAnimationFrame(scrollScene)}
@@ -66,6 +72,7 @@ if(!motionOff && 'IntersectionObserver' in window){
   }
 }
 if(hero) animateSun()
+else reduce.addEventListener('change',event=>{motionOff=event.matches;scheduleScroll()})
 
 function animateSun(){
   const canvas = sky.querySelector('canvas')
@@ -102,6 +109,25 @@ function animateSun(){
     ctx.globalCompositeOperation='lighter'
     const angle=.22*sin(t*.24)+.3+depth*.4
     const c=cos(angle),s=sin(angle)
+    // A tilted band of fine filaments crosses the solar surface.
+    // Rotate in three dimensions and project depth into screen coordinates.
+    for(let strand=0;strand<32;strand++){
+      const phase=t*.26+strand*.012
+      const tilt=.38+.34*sin(phase)
+      const pitch=.3*sin(phase*.8)+.21
+      ctx.strokeStyle=strand%5===0?'#d4ffef':'#fffab6'
+      ctx.lineWidth=strand%5===0?1.45:.72
+      ctx.globalAlpha=.045+.035*sin(strand*.29+phase)
+      ctx.beginPath()
+      for(let k=0;k<=128;k++){
+        const a=k*TAU/128, ring=390+32*cos(3*a+phase)+strand*.52
+        const x=ring*cos(a), z=ring*sin(a)
+        const y=z*pitch+48*sin(2*a+phase*1.8)+strand*1.3-18
+        const scale=1600/(1600-z)
+        ctx.lineTo(1252+(x*cos(tilt)+y*sin(tilt))*scale,487+(y*cos(tilt)-x*sin(tilt))*scale)
+      }
+      ctx.stroke()
+    }
     // Project independent orbits from nine tilted planes around the solar centre.
     ctx.fillStyle='#fcffb8'
     for(let i=0;i<count;i++){

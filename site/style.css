@@ -114,19 +114,22 @@ header.scrolled .brand{padding:7px 15px 8px 12px;border-radius:12px;transform:tr
 .post:hover h3{color:#467e63}
 .notes{padding-bottom:0}
 .company{padding-top:6vw}
-footer.frame{padding:clamp(65px,7vw,130px) calc(var(--pad) - var(--edge)) 30px;background:#041a14;color:#fff;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;min-height:calc(92svh - var(--edge));gap:5vw}
-footer:before{content:'';position:absolute;inset:-15% 0;background:linear-gradient(120deg,#01191190,#06211b96),url(/assets/aditya.webp) 55% 57%/cover;z-index:-1;transform:translateY(var(--shift,0%))}
+main{display:flow-root;background:var(--paper);position:relative;z-index:1;border-radius:0 0 clamp(24px,3vw,64px) clamp(24px,3vw,64px)}
+footer.frame{padding:clamp(100px,8vw,165px) var(--pad) 27px;margin:-70px 0 0;border-radius:0;background:#040807;color:white;display:flex;flex-direction:column;justify-content:space-between;min-height:calc(100svh - 24px);gap:2.3vw}
+.footer-top,.signature{transform:translate3d(0,var(--rise,0px),0)}
+.signature{clip-path:inset(0 0 var(--veil,0%) 0)}
+footer:focus-within .signature,footer:focus-within .footer-top{transform:none;clip-path:none}
 .footer-top{display:grid;grid-template-columns:2.5fr 1fr 1fr auto;gap:4%}
 footer h2{font-size:clamp(36px,3.9vw,76px);margin-bottom:35px;max-width:14ch}
-footer nav{display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:clamp(17px,1.45vw,25px);letter-spacing:-.03em}
+footer nav{border-left:1px solid #ffffff36;padding-left:1.5vw;align-self:start;display:flex;flex-direction:column;align-items:flex-start;gap:8px;font-size:clamp(17px,1.45vw,25px);letter-spacing:-.03em}
 footer nav a:hover,.legal a:hover{color:var(--mint)}
 footer small{margin:8px 0 12px;color:var(--mint)}
-.up{height:fit-content}
+.up{height:fit-content;background:transparent;border:1px solid #ffffff50;color:white}
 .up svg{transform:rotate(-90deg)}
 .up:hover{transform:translateY(-5px)}
-.signature{display:flex;justify-content:center;align-items:center;gap:.07em;font-weight:700;font-size:18.4vw;line-height:.99;letter-spacing:-.085em;margin-block:auto .1em}
+.signature{display:flex;justify-content:center;align-items:center;gap:.07em;font-weight:400;font-size:19.1vw;line-height:.99;letter-spacing:-.085em;margin-block:auto 0}
 .signature .mark{width:1.06em;flex-shrink:0}
-.legal{border-top:1px solid #ffffff55;gap:26px;padding-top:24px;justify-content:space-between;text-transform:none;letter-spacing:0}
+.legal{color:#dce2df;gap:26px;padding-top:8px;justify-content:space-between;text-transform:none;letter-spacing:0}
 .inner main{min-height:80vh;padding-bottom:6vw}
 .intro,.contact{padding:clamp(148px,14vw,275px) 0 5vw}
 .intro h1,.contact h1{max-width:20ch;margin-top:.35em;text-wrap:balance}
@@ -213,14 +216,15 @@ button.btn:hover{background:#335643}
  .post div{grid-column:1}
  .post .arrow{width:24px;height:24px}
  .post p{font-size:16px}
- footer.frame{min-height:0;gap:56px;padding-top:50px}
- .footer-top{grid-template-columns:1fr 1fr;gap:38px 12px}
+ footer.frame{min-height:82svh;gap:56px;padding-top:106px}
+ footer nav{padding-left:12px;font-size:16px}
+ .footer-top{position:relative;grid-template-columns:1fr 1fr;gap:38px 12px}
  .footer-top>div{grid-column:span 2}
- .up{position:absolute;right:18px;top:20px;width:42px;min-height:42px}
+ .up{position:absolute;right:0;top:0;width:42px;min-height:42px}
  footer h2{font-size:clamp(28px,7.8vw,39px);max-width:80%}
  .legal{flex-wrap:wrap;gap:10px}
  .legal span:first-child{width:100%}
- .signature{font-size:17.85vw}
+ .signature{font-size:18vw}
  .split{padding:36px 0}
  .split h2,.split h3{margin-top:22px}
  .contact form{margin-top:50px}
@@ -238,5 +242,5 @@ button.btn:hover{background:#335643}
 @media(prefers-reduced-motion:reduce){
  :root{scroll-behavior:auto}
  *,*:before,*:after{transition:none!important;animation:none!important}
- .reveal.wait{opacity:1;transform:none}
+ .reveal.wait,.signature,.footer-top{opacity:1;transform:none;clip-path:none}
 }
