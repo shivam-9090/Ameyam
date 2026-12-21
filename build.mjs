@@ -1,32 +1,44 @@
-import {mkdirSync, writeFileSync} from 'node:fs'
+import {mkdirSync,writeFileSync} from 'node:fs'
 const company = 'Ameyam Private Limited'
-const arrow = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19 19 5M5 5h14v14"/></svg>'
-const logo = '<a class="brand" href="/" aria-label="Ameyam home"><img src="/assets/mark.svg" width="43" height="38" alt="">Ameyam</a>'
-const links = {Home:'/', Services:'/services/',Work:'/work/',About:'/about/', Insights:'/insights/'}
-const nav = (active='')=>Object.entries(links).map(([title,url])=>'<a href="'+url+'" '+(active===title?'aria-current="page"':'')+'>'+title+'</a>').join('')
-const cta = (label='Start a project',url='/contact/',style='primary')=>'<a href="'+url+'" class="btn '+style+'">'+label+arrow+'</a>'
+const lab = 'https://adityalab.in/'
+const chat = 'https://chat.adityalab.in/'
+const arrow = '<svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12h17m-7-7 7 7-7 7"/></svg>'
+const mark = '<svg class="mark" viewBox="0 0 48 44" aria-hidden="true"><path d="M0 41 19 3h10L10 41zm15 0 16.5-33 5 10L25 41zm15 0 9-18 9 18Z"/></svg>'
+const logo = '<a class="brand" href="/" aria-label="Ameyam home">'+mark+'Ameyam</a>'
+const links = {Aditya:'/aditya/',Company:'/about/',Insights:'/insights/'}
+const nav = active=>Object.entries(links).map(([title,url])=>'<a href="'+url+'" '+(active===title?'aria-current="page"':'')+'>'+title+'</a>').join('')
+const cta = (label,url,style='')=>`<a href="${url}" class="btn ${style}"><span>${label}</span><i>${arrow}</i></a>`
 const tag = t=>'<div class="tag">'+t+'</div>'
-const section = (label,heading,content,action='')=>`<section class="wrap block">${tag(label)}<div class="row"><h2>${heading}</h2>${action}</div>${content}</section>`
-function page(path,active,title,description,content,offer=true){
+const intro=(label,t,d)=>`<section class="wrap intro">${tag(label)}<h1>${t}</h1><p>${d}</p></section>`
+const footer = `<footer class="frame">
+<div class="footer-top">
+  <div><h2>Let’s build something together.</h2>${cta('Work with us','/contact/','ghost')}</div>
+  <nav aria-label="Footer"><small>Navigate</small>${nav()}<a href="/services/">Services</a></nav>
+  <nav aria-label="Connect"><small>Connect</small><a href="/contact/">Get in touch</a><a href="${lab}">Aditya Lab ↗</a><a href="${chat}">Chat with Aditya ↗</a></nav>
+  <a class="up" href="#top" aria-label="Back to top">${arrow}</a>
+</div>
+<a class="signature" href="/" aria-label="Ameyam home">${mark}<span>Ameyam</span></a>
+<div class="legal"><span>© ${new Date().getFullYear()} ${company}</span><span>Surat, India</span><a href="/privacy/">Privacy</a></div>
+</footer>`
+function page(path,active,title,description,content){
   const route=path==='404'?'404.html':path?path+'/index.html':'index.html'
   mkdirSync('site/'+route.slice(0,route.lastIndexOf('/')+1),{recursive:true})
   writeFileSync('site/'+route,`<!doctype html>
 <html lang="en"><head>
 <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title} | Ameyam</title><meta name="description" content="${description}">
-<meta name="theme-color" content="#05070d"><meta property="og:title" content="${title} | Ameyam"><meta property="og:description" content="${description}">
+<meta name="theme-color" content="#f7f8f5"><meta property="og:title" content="${title} | Ameyam"><meta property="og:description" content="${description}">
+<meta property="og:image" content="https://ameyam.netlify.app/assets/aditya.webp">
 ${['thanks','404'].includes(path)?'<meta name="robots" content="noindex">':''}
 <link rel="icon" href="/assets/mark.svg">
 <link rel="preload" as="font" type="font/woff" href="/assets/DMSans_400Regular.woff" crossorigin>
-<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script></head>
-<body id="top"><a class="skip" href="#main">Skip to content</a>
-<header><div class="wrap bar">${logo}
-<nav id="menu" aria-label="Main">${nav(active)}<a class="mobile" href="/contact/">Contact</a></nav>
-${cta('Let’s talk','/contact/','light')}<button class="menu mobile" aria-label="Toggle navigation" aria-expanded="false" aria-controls="menu"><span></span><span></span></button></div></header>
-<main id="main">${content}
-${offer?`<section class="end"><div class="wrap"><h2>What are you <em>building?</em></h2>${cta()}</div></section>`:''}</main>
-<footer class="wrap"><div class="row">${logo}<nav aria-label="Footer">${nav()}<a href="/contact/">Contact</a></nav></div>
-<div class="bottom"><span>© ${new Date().getFullYear()} ${company}</span><a href="/privacy/">Privacy</a><a href="#top">Back to top ↑</a></div></footer>
+<link rel="stylesheet" href="/style.css"><script defer src="/app.js"></script><script defer src="/motion.js"></script></head>
+<body id="top" class="${path?'inner':'home'}"><a class="skip" href="#main">Skip to content</a>
+<header>${logo}
+<nav id="menu" aria-label="Main">${nav(active)}<a class="mobile" href="/services/">Services</a><a class="talk" href="/contact/">Work with us ${arrow}</a></nav>
+<button class="menu mobile" aria-label="Toggle navigation" aria-expanded="false" aria-controls="menu"><span></span><span></span></button></header>
+<main id="main">${content}</main>
+${footer}
 </body></html>`)
 }
 const services=[
@@ -36,62 +48,77 @@ const services=[
  ['Cloud infrastructure','Delivery pipelines, databases and monitoring for the systems behind your product.','We trace how a change gets from a developer to a user. We set up repeatable builds, deploys, health checks and a recovery plan, and document how to operate them.','Docker · PostgreSQL · Cloud hosting','M9 25h15a6 6 0 0 0 0-12A9 9 0 0 0 6 15a5 5 0 0 0 3 10z']
 ]
 const icon = d=>'<svg viewBox="0 0 32 32" class="icon" aria-hidden="true"><path d="'+d+'"/></svg>'
-const cards=services.map(([t,d,,,i],n)=>`<a class="service" href="/services/#service-${n}">${icon(i)}${arrow}<h3>${t}</h3><p>${d}</p></a>`).join('')
-const work=[
- ['catalstudio','CatalStudio','AI commerce','From one product photo to a full fashion catalogue.','https://catalstudio.com/','Fashion sellers need consistent images for every style and angle. Organising a fresh shoot for each catalogue update can delay a collection.','CatalStudio starts with a product photograph. The seller creates a set of views and checks the garment’s colour, cut and details before choosing images for a listing. Keeping review and generation together gives the seller control over what goes live.','React · TypeScript · Generative AI · Cloudflare'],
- ['nivassetu','NivasSetu','Property marketplace','A direct connection between tenants and homeowners.','https://nivassetu.com/','Searching for a rental often means revisiting the same listing across several channels, then waiting for an intermediary to confirm basic details.','NivasSetu puts property discovery, location and conversation in a single rental journey. Owners list their homes and tenants can explore the area, review property details and contact the owner directly without a broker.','Flutter · NestJS · PostgreSQL · Maps'],
- ['triluna','Triluna Fashion','E-commerce','A mobile storefront for discovering a new collection.','https://trilunafashion.com/','On a small screen, customers need to move from browsing a collection to inspecting a garment without losing their place.','The storefront gives photography room to show fabric and fit. Clear product information, responsive layouts and a direct path to purchase let shoppers move from a collection to the item they want.','React · Responsive design · Commerce']
-]
-const projects=(list=work)=>'<div class="projects">'+list.map(([slug,t,category,desc])=>`<a class="project" href="/work/${slug}/"><div aria-hidden="true" class="cover ${slug}"><span>${t}</span></div><div class="row"><h3>${t}</h3>${arrow}</div><small>${category}</small><p>${desc}</p></a>`).join('')+'</div>'
 const faq=[
  ['Can you work on an existing product?','Yes. Share what works, what breaks and which parts need to stay unchanged. We can review the codebase and plan the first change around those constraints.'],
  ['How much will my project cost?','Cost depends on the workflows, integrations and platforms involved. Send us the main goal, your deadline and any budget constraints. We’ll identify what fits in a first release and what can wait.'],
  ['Can we work together remotely?','Yes. We work from Surat, India, and use written updates and demos so teams in different time zones can review progress and give feedback.'],
  ['What happens after launch?','We agree on handover and support before release. This can include deployment notes, monitoring, fixes and a plan for the next set of improvements.']
 ]
-const questions=section('FAQ','Common <em>questions.</em>',faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join(''))
-const intro=(label,t,d)=>`<section class="wrap intro">${tag(label)}<h1>${t}</h1><p>${d}</p></section>`
-const tech = `<div class="stack"><div class="wrap">
-<span><svg viewBox="-13 -12 26 24"><circle r="2" fill="currentColor"/><g stroke="currentColor" fill="none"><ellipse rx="12" ry="4.5"/><ellipse rx="12" ry="4.5" transform="rotate(60)"/><ellipse rx="12" ry="4.5" transform="rotate(120)"/></g></svg>React</span>
-<span><svg viewBox="0 0 26 30"><path d="M1 15 16 0h9L5.5 19.5ZM8 22l8-8h9l-8 8 8 8h-9Z"/></svg>Flutter</span>
-<span class="node"><svg viewBox="0 0 30 32"><path d="M15 1 28 8.5v15L15 31 2 23.5v-15Z" fill="none" stroke="currentColor" stroke-width="2"/><text x="6" y="22" font-size="15" font-weight="700">JS</text></svg>Node.js</span>
-<span><svg viewBox="0 0 32 32"><path fill-rule="evenodd" d="M8 8V5Q8 1 16 1T24 5v6q0 4-4 4h-8q-6 0-6 6v2H5q-4 0-4-7t4-7h11V8Zm3-3a1.5 1.5 0 1 0 3 0 1.5 1.5 0 1 0-3 0M24 24v3q0 4-8 4t-8-4v-6q0-4 4-4h8q6 0 6-6V9h1q4 0 4 7t-4 7H16v1Zm-3 3a1.5 1.5 0 1 0-3 0 1.5 1.5 0 1 0 3 0"/></svg>Python</span>
-<span><svg viewBox="0 0 38 28"><path d="M1 15h25q4 0 4-2-2-3 0-7 4 2 4 5l4 .5q-1 4-6 4Q26 27 14 27T1 15M3 10h4v4H3zm5 0h4v4H8zm5 0h4v4h-4zm5 0h4v4h-4zm5 0h4v4h-4zM8 5h4v4H8zm5 0h4v4h-4zm5 0h4v4h-4zm0-5h4v4h-4z"/></svg>Docker</span>
-<span><svg viewBox="0 0 28 32"><path d="M14 2 5 11a12.7 12.7 0 1 0 18 0" fill="none" stroke="currentColor" stroke-width="3.6"/><circle cx="19" cy="7" r="2.2"/></svg>PyTorch</span></div></div>`
-page('','Home','Software Engineering & AI','Ameyam builds web platforms, mobile apps, AI systems and cloud infrastructure for businesses in India and beyond.',`
-<section class="hero"><div class="wrap stage"><div class="copy">${tag('Software engineering company')}
-<h1>We engineer<br><em>digital products.</em></h1>
-<p>Ameyam builds web platforms, mobile apps and AI systems for businesses in India and beyond.</p>
-<div class="actions">${cta()}<a class="btn outline" href="#work">Explore work <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18m-7-7 7 7 7-7"/></svg></a></div></div>
-<div class="visual" aria-hidden="true"><img fetchpriority="high" src="/assets/loop.webp" width="1254" height="1254" alt=""></div></div></section>
-${tech}
-${section('Services','What we <em>build.</em>','<div class="grid">'+cards+'</div>',cta('All services','/services/','text'))}
-<div id="work">${section('Portfolio','Selected <em>work.</em>',projects(work.slice(0,2)),cta('All work','/work/','text'))}</div>
-${questions}`)
+const questions='<section class="wrap block columns"><div>'+tag('FAQ')+'</div><div><h2>Common questions</h2>'+faq.map(([q,a])=>`<details><summary>${q}</summary><p>${a}</p></details>`).join('')+'</div></section>'
+const posts=[
+ ['script','Language','What changes when Hindi is written in English letters?', 'A small test for keeping the shape of a conversation.',[
+ ['One question, two keyboards','Consider “कल की मीटिंग कितने बजे है?” and “Kal ki meeting kitne baje hai?” Someone asking either question wants a time. They may have a different keyboard open or simply prefer one script. The second message is still a Hindi question.'],
+ ['The answer has two jobs','Imagine the conversation mentions a meeting at 10 in the morning. “Kal subah 10 baje” gets the time right and keeps the script the person chose. “कल सुबह 10 बजे” gives the same fact but changes how the reader has to read it. Without the meeting details, a good response would ask which meeting they mean.'],
+ ['Test the next turn','Repeat the question in both scripts. Then add “Uska reminder likh do” and see if the model carries the time into the reminder. Mark factual accuracy, language and script separately. That makes it easier to tell which part of the conversation needs work.']]],
+ ['context','Evaluation','Can a model follow a correction?', 'Testing what happens when a single detail changes halfway through a task.',[
+ ['Start with a small task','Ask for a message to a supplier about twelve boxes to be delivered on Friday. Give a destination and ask for the message in Gujarati. This creates four things to check in the answer.'],
+ ['Change one detail','Follow up with “Actually, make that fourteen.” The model needs to update the number while keeping the delivery day, address and language. A fluent reply that still orders twelve boxes is a failed test.'],
+ ['Check what stayed the same','Run the exchange with different quantities and dates. Record which facts changed, which disappeared and whether the response stayed in the requested language. Keeping these checks separate helps us see what a single overall score would hide.']]]
+]
+const notes=`<div class="posts">${posts.map(([slug,cat,t,d],index)=>`<a class="post reveal" href="/insights/${slug}/"><small>0${index+1} / ${cat}</small><div><h3>${t}</h3><p>${d}</p></div>${arrow}</a>`).join('')}</div>`
+const examples=[
+ ['English','en','Why does the sky turn red at sunset?','At sunset, sunlight travels through more air. Much of the blue light scatters away, leaving more red and orange light to reach your eyes.'],
+ ['हिन्दी','hi','सूरज ढलते समय आसमान लाल क्यों दिखता है?','शाम को सूरज की रोशनी हवा में लंबा रास्ता तय करती है। नीली रोशनी ज़्यादा बिखर जाती है, इसलिए हमारी आँखों तक लाल और नारंगी रोशनी ज़्यादा पहुँचती है।'],
+ ['ગુજરાતી','gu','સૂર્યાસ્ત વખતે આકાશ લાલ કેમ દેખાય છે?','સાંજે સૂર્યપ્રકાશને વાતાવરણમાં લાંબો રસ્તો કાપવો પડે છે. વાદળી પ્રકાશ વધુ વિખેરાઈ જાય છે, એટલે આપણી આંખો સુધી લાલ અને નારંગી પ્રકાશ વધુ પહોંચે છે.'],
+ ['Hinglish','hi-Latn','Sunset ke time aasman laal kyun dikhta hai?','Shaam ko sunlight ko hawa mein zyada door tak travel karna padta hai. Blue light zyada bikhar jaati hai, isliye humein red aur orange light zyada dikhti hai.']
+]
+const language=`<section class="demo frame">
+  <div class="demo-left">${tag('Language examples')}<h2>One question.<br>Four ways to ask.</h2>
+  <div class="choices" role="group" aria-label="Select example language">${examples.map(([name,code],i)=>`<button lang="${code}" aria-pressed="${!i}" aria-controls="example-${i}">${name}</button>`).join('')}</div></div>
+  <div class="samples" aria-live="polite">${examples.map(([,code,q,a],i)=>`<div id="example-${i}" lang="${code}" ${i?'hidden':''}><h3>${q}</h3><p>${a}</p></div>`).join('')}
+  <small>Illustrative conversation</small></div>
+</section>`
+const study = `<figure class="study frame"><img loading="lazy" src="/assets/study.webp" width="1536" height="1024" alt="A student making notes with a phone and notebook by a sunlit window"></figure>`
+const steps=[
+ ['Language','Keep the user’s script.','A message can start in Gujarati and end with an English technical term. Aditya is designed to keep that mix when it helps the reader.','અ','अ','A'],
+ ['Context','Follow the conversation.','A short follow-up like “make it more formal” only makes sense in context. We test whether Aditya keeps the facts intact when the wording changes.','“','…','”'],
+ ['Evaluation','Look at the details.','A natural-sounding answer can still get a date or a name wrong. We check meaning, accuracy and language choice separately to see where the model needs work.','+','=','✓']
+]
+const processSection=`<section class="method wrap"><div class="pinned">${tag('Inside the model')}<div class="dial" aria-hidden="true">
+<svg viewBox="-100 -100 200 200">${Array.from({length:144},(_,i)=>`<path transform="rotate(${i*2.5})" d="M0 -96V-${i%6?88:80}"/>`).join('')}</svg>
+${steps.map((s,i)=>`<div class="glyph ${!i?'current':''}"><span>${s[3]}</span><strong>${s[4]}</strong><span>${s[5]}</span></div>`).join('')}</div></div>
+<div class="steps">${steps.map(([name,t,d],i)=>`<section class="step reveal"><small>0${i+1} / ${name}</small><h2>${t}</h2><p>${d}</p></section>`).join('')}</div></section>`
+page('','Home','AI for India’s languages','Meet Aditya, the first project from Ameyam, an AI and software company based in Surat, India.',`
+<section class="hero frame">
+  <div class="sky" aria-hidden="true"><img src="/assets/aditya.webp" fetchpriority="high" width="1672" height="941" alt=""><canvas></canvas></div>
+  <h1><span>Building AI for</span> <span>the way India</span> <span>speaks<span class="period">.</span></span></h1>
+  <div class="hero-bottom">
+    <p>Meet Aditya, our flagship AI model for India’s many languages.</p>
+    <div class="controls"><button class="pause" aria-label="Pause animation" hidden><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M6 4v12M14 4v12"/></svg></button>${cta('Explore Aditya','#aditya','down')}</div>
+  </div>
+</section>
+<section id="aditya" class="wrap block columns"><div>${tag('Our first project')}</div>
+<div class="reveal"><h2>Aditya starts with a simple idea. <em>You shouldn’t have to switch to English to use AI.</em></h2>
+<p>At Ameyam, we’re building a multilingual AI model in Surat, India. Our first project brings together the languages people speak at home, the scripts they type in and the technical words they use at work.</p>
+${cta('Discover Aditya','/aditya/')}</div></section>
+${study}
+${processSection}
+${language}
+<section class="wrap block notes"><div class="heading">${tag('Insights')}<h2>Research notes</h2>${cta('All insights','/insights/')}</div>${notes}</section>
+<section class="wrap block columns company"><div>${tag('Company')}</div><div class="reveal"><h2>From Surat, <em>for India.</em></h2>
+<p>Ameyam is an AI and software company. We work on the model, the applications people use to talk to it and the infrastructure that connects the two.</p>
+${cta('Our company','/about/')}</div></section>`)
+page('aditya','Aditya','Aditya','Discover Aditya, Ameyam’s first AI model for Indian languages.',intro('Flagship model','Aditya','Ask a question in Hindi, write a draft in Gujarati or work through an idea in Hinglish. Aditya is our first project at Ameyam.')+
+`<div class="wrap actions">${cta('Chat with Aditya',chat)}${cta('Visit Aditya Lab',lab,'quiet')}</div>
+<div class="frame sun"><img src="/assets/aditya.webp" alt="A sun formed from fine streams of light"></div>
+<section class="wrap block columns"><div>${tag('Our approach')}</div><div class="reveal"><h2>Language is part of the task.</h2><p>Imagine drafting a Gujarati notice from English meeting notes. The names, numbers and dates need to stay the same. The phrasing needs to sound at home on a neighbourhood noticeboard. We use tasks like this to guide how we develop Aditya.</p></div></section>`+
+language+processSection+`<section class="wrap block columns"><div>${tag('Developers')}</div><div><h2>Build with Aditya.</h2><p>Explore the model documentation and developer platform for your own application.</p><div class="actions">${cta('Documentation','https://docs.adityalab.in/')}${cta('Platform','https://platform.adityalab.in/','quiet')}</div></div></section>`)
+page('about','Company','Company','Ameyam is an AI research and software company based in Surat, Gujarat.',intro('Company','We are Ameyam.','Based in Surat, Gujarat, we build AI models and the software people use to work with them.')+study+
+`<section class="wrap block columns"><div>${tag('Our beginning')}</div><div class="reveal"><h2>Our first project is Aditya.</h2><p>In Surat, a conversation might move from Gujarati to Hindi to English in a few sentences. We started Ameyam’s first project with a question. Could a language model follow those changes as naturally as the people in the conversation?</p>${cta('Meet Aditya','/aditya/')}</div></section>
+<section class="wrap block columns company"><div>${tag('Engineering')}</div><div><h2>Beyond the model</h2><p>We design web and mobile applications, integrate AI into existing workflows and build cloud infrastructure for the products we work on.</p>${cta('Our services','/services/')}</div></section>`)
 page('services','Services','Services','Explore web, mobile, AI and cloud engineering services from Ameyam.',intro('Services','What we <em>build.</em>','Start with a single workflow or bring us a whole product. We can design, build and run the software behind it.')+
 '<div class="wrap">'+services.map(([t,d,body,tags,i],n)=>`<section id="service-${n}" class="split">${icon(i)}<h2>${t}</h2><div><h3>${d}</h3><p>${body}</p><small>${tags}</small></div></section>`).join('')+'</div>'+questions)
-page('work','Work','Selected work','Explore CatalStudio, NivasSetu and Triluna Fashion.',intro('Portfolio','Selected <em>work.</em>','A look at the products our team has worked on, from AI catalogues to a rental marketplace.')+'<div class="wrap block">'+projects()+'</div>')
-for(const [slug,t,category,d,url,problem,approach,stack] of work){
-  page('work/'+slug,'Work',t,d,intro(category,t,d)+`<div class="wrap case"><div class="cover ${slug}" aria-hidden="true"><span>${t}</span></div>
-  <article><h2>The challenge</h2><p>${problem}</p><h2>The product</h2><p>${approach}</p><small>${stack}</small><div class="actions">${cta('Visit website',url)}${cta('All work','/work/','outline')}</div></article></div>`)
-}
-page('about','About','About us','Meet Ameyam, a software engineering company based in Surat, Gujarat.',intro('About Ameyam','Built in <em>Surat.</em>','We’re a software engineering company in Gujarat, India. We build our own products and work with teams that need help bringing theirs to market.')+
-section('How we work','From idea to <em>release.</em>',[
- ['Define the first useful version','We start with the person using the product. What are they trying to do today, and where do they get stuck? Together we choose one journey to improve and agree on how to measure it.'],
- ['Build in small releases','We put a working version in your hands early. You can try the main workflow, review trade-offs and change direction while the cost of doing so is still low.'],
- ['Keep the product running','We check the release on real devices, set up monitoring and document how to deploy and recover it. After launch we use feedback to choose the next improvement.']
-].map(([t,p],i)=>`<div class="split"><small>0${i+1}</small><h3>${t}</h3><p>${p}</p></div>`).join(''))+questions)
-const posts=[
- ['catalogue','Applied AI','How to review an AI fashion catalogue','A convincing photograph can still show the wrong product.',[
- ['Start with one difficult garment','Pick a piece that is hard to reproduce, such as a shirt with fine stripes, embroidered cuffs and an unusual collar. Keep the original image next to each generated view. Can a shopper identify the exact same item in both?'],
- ['Separate the checks','Review colour, fabric pattern, seams, fasteners and silhouette one at a time. A missing button is easier to miss when you’re also judging the lighting. Mark any hidden detail as unknown and request a second reference photo if the detail matters.'],
- ['Make publication a separate step','Keep a shortlist of approved views and record the reason for each rejection. When you change models, rerun the same set. The useful measure is how many images a merchandiser can publish without correcting product details.']]],
- ['first-release','Product design','What belongs in the first release?','Follow one customer through a complete task before adding more features.',[
- ['Write down the finish line','For a rental marketplace, a tenant wants to find a suitable home and reach its owner. A gallery of attractive properties only gets them halfway there.'],
- ['Work backwards','To contact the owner, the tenant needs a working enquiry route. To choose a property, they need the rent, location, availability and photos. To see up-to-date information, the owner needs a way to edit the listing. That gives you both sides of the first release.'],
- ['Test the awkward cases','Ask someone to list a home, correct its price, reply to a tenant and mark it rented. Watch what happens when their connection drops or the home is taken mid-enquiry. Fix those gaps before investing in recommendations.']]]
-]
-page('insights','Insights','Insights','Practical notes on software design, engineering and applied AI.',intro('Insights','Engineering <em>notes.</em>','Practical decisions behind the products we build.')+
+page('insights','Insights','Insights','Notes on language and how we evaluate AI models.',intro('Insights','Research <em>notes.</em>','Practical decisions behind the products we build.')+
  '<div class="wrap block">'+posts.map(([slug,cat,t,d])=>`<a class="post" href="/insights/${slug}/"><small>${cat}</small><div><h3>${t}</h3><p>${d}</p></div>${arrow}</a>`).join('')+'</div>')
 for(const [slug,cat,t,d,sections] of posts)page('insights/'+slug,'Insights',t,d,intro(cat,t,d)+
  '<article>'+sections.map(([h,p])=>`<h2>${h}</h2><p>${p}</p>`).join('')+cta('More insights','/insights/','text')+'</article>')
@@ -102,11 +129,11 @@ page('contact','','Contact','Discuss a web, mobile, AI or cloud project with Ame
 <label hidden>Leave empty<input name="bot-field"></label>
 <label>Your name<input name="name" autocomplete="name" maxlength="100" required pattern=".*\\S.*"></label>
 <label>Email address<input type="email" name="email" maxlength="254" required autocomplete="email"></label>
-<label>What do you need?<select name="service" required><option value="">Select a service</option>${services.map(([t])=>'<option>'+t+'</option>').join('')}<option>Something else</option></select></label>
-<label>Project details<textarea name="message" rows="5" required maxlength="5000" placeholder="Goals, timelines or anything else we should know"></textarea></label>
+<label>What do you need?<select name="service" required><option value="">Select a topic</option><option>Aditya</option><option>Research partnership</option>${services.map(([t])=>'<option>'+t+'</option>').join('')}<option>Something else</option></select></label>
+<label>Your message<textarea name="message" rows="5" required maxlength="5000" placeholder="Goals, timelines or anything else we should know"></textarea></label>
 <p>We’ll use these details to respond to your enquiry. <a href="/privacy/">Privacy notice</a></p>
 <button type="submit" class="btn primary">Send enquiry ${arrow}</button></form></section>`,false)
 page('thanks','','Enquiry sent','Your message was submitted.',intro('Contact','Thank <em>you.</em>','Your enquiry has been sent. We’ll reply to the email address you provided.')+'<div class="wrap block">'+cta('Back home','/')+'</div>',false)
 page('privacy','','Privacy notice','How Ameyam handles website enquiries.',intro('Ameyam','Privacy <em>notice.</em>','This notice covers the Ameyam website and its project enquiry form.')+
-'<article><h2>Project enquiries</h2><p>When you send an enquiry we receive your name, email address, selected service and message. We use them to review your request, follow up and discuss the project. Please leave out passwords, payment details and private client data.</p><h2>Hosting</h2><p>Netlify hosts this website and processes and stores form submissions. Its systems may log technical information such as your IP address and the page requested. We don’t add advertising trackers to this site. Project websites linked from our portfolio have their own privacy practices.</p><h2>Your information</h2><p>Use the contact form and select “Something else” to request a copy, correction or deletion of an enquiry. Include the email address used for the original message.</p>'+cta('Contact us','/contact/','text')+'</article>',false)
+'<article><h2>Project enquiries</h2><p>When you send an enquiry we receive your name, email address, selected service and message. We use them to review your request, follow up and discuss the project. Please leave out passwords, payment details and private client data.</p><h2>Hosting</h2><p>Netlify hosts this website and processes and stores form submissions. Its systems may log technical information such as your IP address and the page requested. We don’t add advertising trackers to this site. External websites linked from these pages have their own privacy practices.</p><h2>Your information</h2><p>Use the contact form and select “Something else” to request a copy, correction or deletion of an enquiry. Include the email address used for the original message.</p>'+cta('Contact us','/contact/','text')+'</article>',false)
 page('404','','Page not found','Return to Ameyam.',intro('Error 404','Page <em>not found.</em>','That address doesn’t lead to a page on our site.')+'<div class="wrap block">'+cta('Back home','/')+'</div>',false)

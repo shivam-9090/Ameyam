@@ -5,7 +5,7 @@ import vm from 'node:vm'
 const read = path => readFileSync('site/'+path, 'utf8')
 const pages = readdirSync('site',{recursive:true}).filter(p=>p.endsWith('.html'))
 test('all pages have an accessible main heading, title and valid local references',()=>{
-  assert.equal(pages.length,14)
+  assert.deepEqual(pages.sort(), ['404.html','about/index.html','aditya/index.html','contact/index.html','index.html','insights/context/index.html','insights/index.html','insights/script/index.html','privacy/index.html','services/index.html','thanks/index.html'])
   const titles = new Set()
   for(const page of pages){
     const html=read(page)
@@ -40,7 +40,7 @@ test('menu opens, closes on Escape and outside click, and guards blank messages'
   const menu={getAttribute:()=>expanded,setAttribute:(_,val)=>expanded=val,addEventListener:on,focus:()=>focused=true,contains:()=>false}
   const message={addEventListener:on,setCustomValidity:e=>error=e,value:'  '}
   const header={classList:{toggle:(_,val)=>open=val}}
-  const document={querySelector:q=>({'#menu a':{focus(){}},'.menu':menu,textarea:message,header})[q],addEventListener:(ev,fn)=>on('doc'+ev,fn)}
+  const document={querySelectorAll:()=>[],querySelector:q=>({'#menu a':{focus(){}},'.menu':menu,textarea:message,header})[q],addEventListener:(ev,fn)=>on('doc'+ev,fn)}
   vm.runInNewContext(read('app.js'),{document})
   handlers.click(); assert.ok(open); assert.equal(expanded,'true')
   handlers.dockeydown({key:'Escape'}); assert.ok(!open && focused)
@@ -53,4 +53,28 @@ test('mobile and desktop pages ship the same header rules on manual deploys',()=
   assert.ok(headers.startsWith('/*\n'))
   assert.ok(headers.includes("form-action 'self'"))
   assert.ok(headers.includes('X-Content-Type-Options: nosniff'))
+})
+test('home features Aditya and retired projects are absent from every page',()=>{
+  for(const page of pages)assert.doesNotMatch(read(page),/CatalStudio|NivasSetu|Triluna/i)
+  const html=read('index.html')
+  assert.match(html,/Our first project/)
+  assert.match(html,/href="\/aditya\/"/)
+  assert.match(html,/Pause animation/)
+  assert.equal(html.match(/class="step reveal"/g)?.length,3)
+})
+test('language switch selects exactly one matching example',()=>{
+  const examples = Array.from({length:4},()=>({hidden:true}))
+  const buttons = examples.map((_,i)=>({
+    addEventListener:(_,cb)=>buttons[i].click=cb,
+    getAttribute:()=>i,
+    setAttribute:(_,v)=>buttons[i].pressed=v
+  }))
+  const document={querySelectorAll:()=>buttons,getElementById:i=>examples[i],querySelector:()=>({addEventListener(){}}),addEventListener(){}}
+  vm.runInNewContext(read('app.js'),{document})
+  for(const i of [1,3,0,2]){
+    buttons[i].click()
+    assert.equal(examples.filter(x=>!x.hidden).length,1)
+    assert.equal(examples[i].hidden,false)
+    assert.equal(buttons[i].pressed,'true')
+  }
 })

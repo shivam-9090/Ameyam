@@ -26,3 +26,14 @@ if (message) {
     message.setCustomValidity(message.value.trim() ? '' : 'Please describe your project.')
   })
 }
+
+const languages = [...document.querySelectorAll('.choices button')]
+for (const choice of languages) {
+  choice.addEventListener('click', () => {
+    for (const option of languages) {
+      const selected = option === choice
+      option.setAttribute('aria-pressed', String(selected))
+      document.getElementById(option.getAttribute('aria-controls')).hidden = !selected
+    }
+  })
+}
