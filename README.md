@@ -1,23 +1,31 @@
-# Ameyam
+# Ameyam Infotech Private Limited
 
-Ameyam’s website and its flagship project Aditya. The site uses static HTML, locally hosted fonts and artwork, and small browser scripts without runtime dependencies.
+Company site and the flagship Aditya AI project.
+
+## Stack
+
+- React and TypeScript for reusable page sections, navigation, language examples and forms
+- Vite for fast development and production bundling
+- Tailwind CSS utilities with the original visual system in `src/styles.css`
+- TypeScript Canvas and browser animation APIs for the solar scene and scroll motion
+- Static prerendering of all routes for search engines, initial load and Netlify form detection
 
 ## Development
 
-Use Node.js 20 or later.
+Use Node.js 24.
 
 ```sh
-node build.mjs
-node --test
-python3 -m http.server 8080 --directory site
+npm ci
+npm run dev
+npm run build
+npm test
+npm run preview
 ```
 
-Open http://localhost:8080/. Edit text and templates in `build.mjs`, styling in `site/style.css`, form and language interactions in `site/app.js`, and animation in `site/motion.js`. Commit the generated HTML alongside template changes. The example answers are editorial samples. The chat link opens the live model.
+Page components live under `src/pages`, shared components under `src/components`, and routes in `src/routes.tsx`. Company identity and links are in `src/config.ts`. Motion is handled in `src/motion.ts` with reduced-motion support and animation cleanup. The production build generates all 11 HTML pages in `dist/` from React components and hydrates them in the browser.
 
 ## Deployment
 
-Netlify builds and tests the main branch and publishes `site`. The legacy routes are mapped in `site/_redirects`. Maintain form detection for `project-enquiry`. The local server does not process POST requests or Netlify redirects.
+Netlify builds the main branch with `npm run build && npm test`, then publishes `dist`. Public assets, security headers and legacy redirects are in `public/`. Maintain form detection for `project-enquiry`. No runtime backend is needed for the website. The example answers are illustrative.
 
-## Release checks
-
-Verify scrolling from the hero to the footer, keyboard access, motion controls, reduced motion, the language examples and the enquiry form. Check the mobile menu and that the model illustration changes as each chapter comes into view. Confirm the deployed commit and Netlify form schema in the project dashboard.
+Verify navigation, keyboard support, language selection, contact links, the Netlify form, reduced motion and the solar pause control on desktop and mobile after releases.

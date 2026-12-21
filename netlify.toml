@@ -1,3 +1,6 @@
 [build]
-  command = "node build.mjs && node --test"
-  publish = "site"
+  command = "npm run build && npm test"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "24"
